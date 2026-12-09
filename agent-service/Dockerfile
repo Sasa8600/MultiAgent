@@ -7,7 +7,7 @@ COPY agent-service ./agent-service
 COPY ledger-mcp-server/pom.xml ./ledger-mcp-server/pom.xml
 RUN mvn -q -B -pl agent-service -am -DskipTests package
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 RUN useradd --system --uid 10001 payops
 WORKDIR /app
 COPY --from=build /src/agent-service/target/agent-service-*.jar /app/app.jar
