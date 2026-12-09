@@ -1,0 +1,32 @@
+# Whole stack:  docker compose up --build      UI: http://localhost:8080   Jaeger: http://localhost:16686
+# Uses the scripted demo-llm by default. For a real model set LLM_BASE_URL / LLM_API_KEY / LLM_CHAT_MODEL (see README).
+services:
+  demo-llm:
+    build: ./demo-llm
+    ports: ["8089:8089"]
+  redpanda:                       # Kafka-compatible broker, single node
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    command: [redpanda, start, --overprovisioned, --smp=1, --memory=512M, --reserve-memory=0M, --node-id=0, --check=false,
+              "--kafka-addr=PLAINTEXT://0.0.0.0:9092", "--advertise-kafka-addr=PLAINTEXT://redpanda:9092"]
+  ledger-mcp-server:
+    build: { context: ., dockerfile: ledger-mcp-server/Dockerfile }
+    ports: ["8081:8081"]
+  agent-service:
+    build: { context: ., dockerfile: agent-service/Dockerfile }
+    depends_on: [demo-llm, redpanda, ledger-mcp-server]
+    ports: ["8080:8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://demo-llm:8089/v1}
+      EMBED_BASE_URL: ${EMBED_BASE_URL:-http://demo-llm:8089/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-demo-key}
+      LLM_CHAT_MODEL: ${LLM_CHAT_MODEL:-demo-llm}
+      EMBED_MODEL: ${EMBED_MODEL:-demo-embed}
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment: { COLLECTOR_OTLP_ENABLED: "true" }
+    ports: ["16686:16686"]
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    volumes: ["./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]

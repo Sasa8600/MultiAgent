@@ -1,0 +1,20 @@
+# Local, free, private: ollama pull qwen2.5:7b-instruct && ollama pull nomic-embed-text
+spring:
+  ai:
+    openai:
+      api-key: ollama
+      base-url: http://localhost:11434/v1
+      chat:
+        model: ${LLM_CHAT_MODEL:qwen2.5:7b-instruct}
+        options:
+          model: ${LLM_CHAT_MODEL:qwen2.5:7b-instruct}
+      embedding:
+        base-url: http://localhost:11434/v1
+        api-key: ollama
+        model: nomic-embed-text
+        options:
+          model: nomic-embed-text
+payops:
+  display:
+    llm: Ollama ${LLM_CHAT_MODEL:qwen2.5:7b-instruct}
+    embeddings: Ollama nomic-embed-text (768d)

@@ -1,0 +1,82 @@
+# PayOps agent-service. Defaults run the full demo against the local demo-llm stub (no API key, no Ollama needed).
+# Switch model provider with a Spring profile: --spring.profiles.active=ollama | groq | docker[,pgvector]
+server:
+  port: 8080
+
+spring:
+  application:
+    name: agent-service
+  threads:
+    virtual:
+      enabled: true
+  ai:
+    openai:
+      # Any OpenAI-compatible endpoint works. NOTE: the base URL includes /v1.
+      api-key: ${LLM_API_KEY:demo-key}
+      base-url: ${LLM_BASE_URL:http://localhost:8089/v1}
+      chat:
+        model: ${LLM_CHAT_MODEL:demo-llm}
+        temperature: 0.1
+        options:
+          model: ${LLM_CHAT_MODEL:demo-llm}
+          temperature: 0.1
+      embedding:
+        base-url: ${EMBED_BASE_URL:http://localhost:8089/v1}
+        api-key: ${EMBED_API_KEY:demo-key}
+        model: ${EMBED_MODEL:demo-embed}
+        options:
+          model: ${EMBED_MODEL:demo-embed}
+    mcp:
+      client:
+        name: payops-agents
+        version: 0.1.0
+        type: SYNC
+        request-timeout: 60s
+        streamable-http:
+          connections:
+            ledger:
+              url: ${LEDGER_MCP_URL:http://localhost:8081}
+              endpoint: /mcp
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+
+payops:
+  kafka:
+    enabled: ${PAYOPS_KAFKA_ENABLED:false}
+    topic: payments.exceptions
+  guardrails:
+    four-eyes-threshold: 10000
+    min-confidence: 0.70
+    min-judge-score: 3
+  orchestration:
+    max-steps: 10
+  eval:
+    parallelism: ${PAYOPS_EVAL_PARALLELISM:4}
+  pricing:
+    # USD per 1M tokens. Leave unset for local/free models: the UI then shows N/A instead of guessing.
+    input-per-million: ${PAYOPS_PRICE_INPUT:}
+    output-per-million: ${PAYOPS_PRICE_OUTPUT:}
+  display:
+    llm: ${LLM_LABEL:demo-llm (scripted stub)}
+    embeddings: ${EMBED_LABEL:demo-embed (hashing stub, 768d)}
+    vector-store: SimpleVectorStore (in-memory)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    # 0.0 = no export (quiet by default). The docker profile turns tracing on and ships spans to Jaeger over OTLP.
+    sampling:
+      probability: 0.0
+
+logging:
+  level:
+    com.eveningcodes.payops: INFO

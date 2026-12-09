@@ -1,0 +1,16 @@
+# Use with:  mvn -Ppgvector package   and   --spring.profiles.active=<llm>,pgvector
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payops}
+    username: ${DB_USER:payops}
+    password: ${DB_PASSWORD:payops}
+  ai:
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
+payops:
+  display:
+    vector-store: PostgreSQL + pgvector (HNSW, cosine)

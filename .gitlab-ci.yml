@@ -1,0 +1,58 @@
+# GitLab CI/CD: build + test, supply-chain and code scans, container images, deploy to Kubernetes (manual gate).
+include:
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
+  - template: Security/Dependency-Scanning.gitlab-ci.yml
+
+stages: [test, build, scan, deploy]
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2"
+
+cache:
+  paths: [.m2/]
+
+unit-tests:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  script: [mvn -B verify]
+  artifacts:
+    when: always
+    reports: { junit: ["**/target/surefire-reports/TEST-*.xml"] }
+
+demo-llm-selftest:
+  stage: test
+  image: node:22-alpine
+  script: [node demo-llm/selftest.js]
+
+.image: &image
+  stage: build
+  image: { name: gcr.io/kaniko-project/executor:debug, entrypoint: [""] }
+  rules: [{ if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH' }]
+
+image-agent-service:
+  <<: *image
+  script:
+    - /kaniko/executor --context $CI_PROJECT_DIR --dockerfile agent-service/Dockerfile --destination $CI_REGISTRY_IMAGE/agent-service:$CI_COMMIT_SHORT_SHA
+
+image-ledger-mcp-server:
+  <<: *image
+  script:
+    - /kaniko/executor --context $CI_PROJECT_DIR --dockerfile ledger-mcp-server/Dockerfile --destination $CI_REGISTRY_IMAGE/ledger-mcp-server:$CI_COMMIT_SHORT_SHA
+
+container-scan:
+  stage: scan
+  image: { name: aquasec/trivy:latest, entrypoint: [""] }
+  rules: [{ if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH' }]
+  script:
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE/agent-service:$CI_COMMIT_SHORT_SHA
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL $CI_REGISTRY_IMAGE/ledger-mcp-server:$CI_COMMIT_SHORT_SHA
+
+deploy-k8s:
+  stage: deploy
+  image: { name: bitnami/kubectl:latest, entrypoint: [""] }
+  when: manual
+  rules: [{ if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH' }]
+  script:
+    - sed -i "s#payops/agent-service:latest#$CI_REGISTRY_IMAGE/agent-service:$CI_COMMIT_SHORT_SHA#; s#payops/ledger-mcp-server:latest#$CI_REGISTRY_IMAGE/ledger-mcp-server:$CI_COMMIT_SHORT_SHA#" k8s/*.yaml
+    - kubectl apply -f k8s/

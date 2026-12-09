@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PayOps Desk - multi-agent payment exceptions</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b2e4f'/%3E%3Cpath d='M9 22V10h7a4 4 0 010 8h-4' fill='none' stroke='%2333c3b0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">P</span>
+      <div><strong>PayOps Desk</strong><span class="sub">Payment exceptions, resolved by a team of agents</span></div>
+    </div>
+    <nav aria-label="Main">
+      <a href="#/" data-nav="cases">Cases</a>
+      <a href="#/eval" data-nav="eval">Evaluation</a>
+      <a href="#/about" data-nav="about">How it works</a>
+    </nav>
+    <div class="conn" id="conn" role="status" aria-live="polite"><span class="dot"></span><span id="connText">connecting</span></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

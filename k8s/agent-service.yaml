@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: agent-service-config }
+data:
+  LEDGER_MCP_URL: http://ledger-mcp-server:8081
+  PAYOPS_KAFKA_ENABLED: "true"
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  LLM_BASE_URL: https://api.groq.com/openai/v1      # any OpenAI-compatible endpoint
+  LLM_CHAT_MODEL: llama-3.3-70b-versatile
+---
+# Create out of band, never commit real keys:  kubectl create secret generic llm-secret --from-literal=LLM_API_KEY=...
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: agent-service, labels: { app: agent-service } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: agent-service } }
+  template:
+    metadata: { labels: { app: agent-service } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: app
+          image: payops/agent-service:latest
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - configMapRef: { name: agent-service-config }
+            - secretRef: { name: llm-secret }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+          resources: { requests: { cpu: 250m, memory: 512Mi }, limits: { memory: 1Gi } }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, initialDelaySeconds: 20 }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, initialDelaySeconds: 40 }
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: agent-service }
+spec:
+  selector: { app: agent-service }
+  ports: [{ port: 80, targetPort: 8080 }]

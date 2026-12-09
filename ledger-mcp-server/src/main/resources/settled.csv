@@ -1,0 +1,6 @@
+paymentId,channel,amount,currency,originatorName,originatorAccount,beneficiaryName,beneficiaryAccount,errorCode,errorText,remittanceInfo,freeText,submittedAt
+PMT-901,FASTER_PAYMENTS,7461.63,GBP,Kestrel Foods Ltd,ACC-20002,Cobalt Bay Chemicals Ltd,GB45HHDA99615176888640,,,Invoice INV-2812 settlement,,2026-12-08T09:05:00Z
+PMT-902,FASTER_PAYMENTS,27781.16,GBP,Northwind Traders Ltd,ACC-20000,Arcturus Freight Co,GB82GFBF48302924957516,,,Invoice INV-4801 settlement,,2026-12-08T09:05:00Z
+PMT-903,FASTER_PAYMENTS,7453.30,GBP,Copperleaf Retail Ltd,ACC-20008,Quillon Print Works,GB67EDFA14182201763529,,,Invoice INV-9358 settlement,,2026-12-08T09:05:00Z
+PMT-904,FASTER_PAYMENTS,33944.06,GBP,Marlow Dental Group,ACC-20006,Cobalt Bay Chemicals Ltd,GB84FCAB31715733043497,,,Invoice INV-3704 settlement,,2026-12-08T09:05:00Z
+PMT-905,FASTER_PAYMENTS,2846.36,GBP,Harbourline Marine Ltd,ACC-20004,Arcturus Freight Co,GB05HCBC73438608191733,,,Invoice INV-5188 settlement,,2026-12-08T09:05:00Z

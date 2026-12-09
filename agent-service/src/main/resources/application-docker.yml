@@ -1,0 +1,27 @@
+# Used by docker-compose: services resolve each other by name; Kafka intake and tracing are on.
+spring:
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            ledger:
+              url: http://ledger-mcp-server:8081
+              endpoint: /mcp
+  kafka:
+    bootstrap-servers: redpanda:9092
+payops:
+  kafka:
+    enabled: true
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://jaeger:4318/v1/traces
+  otlp:
+    tracing:
+      endpoint: http://jaeger:4318/v1/traces

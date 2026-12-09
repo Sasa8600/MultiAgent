@@ -1,0 +1,22 @@
+# Groq free tier for chat (set GROQ_API_KEY); embeddings still come from local Ollama because Groq has no embeddings API.
+spring:
+  ai:
+    openai:
+      api-key: ${GROQ_API_KEY}
+      base-url: https://api.groq.com/openai/v1
+      chat:
+        model: ${LLM_CHAT_MODEL:llama-3.3-70b-versatile}
+        options:
+          model: ${LLM_CHAT_MODEL:llama-3.3-70b-versatile}
+      embedding:
+        base-url: http://localhost:11434/v1
+        api-key: ollama
+        model: nomic-embed-text
+        options:
+          model: nomic-embed-text
+payops:
+  eval:
+    parallelism: 2
+  display:
+    llm: Groq ${LLM_CHAT_MODEL:llama-3.3-70b-versatile}
+    embeddings: Ollama nomic-embed-text (768d)

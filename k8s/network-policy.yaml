@@ -1,0 +1,10 @@
+# Only the agent-service may call the ledger MCP server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ledger-only-from-agents }
+spec:
+  podSelector: { matchLabels: { app: ledger-mcp-server } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: agent-service } } }]
+      ports: [{ port: 8081 }]

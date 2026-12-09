@@ -1,0 +1,22 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ledger-mcp-server
+  ai:
+    mcp:
+      server:
+        name: ledger-mcp-server
+        version: 0.1.0
+        type: SYNC
+        protocol: STREAMABLE
+        instructions: >
+          Synthetic core-banking ledger for payment investigations. Read-only tools:
+          get_payment, get_account, validate_account_number, screen_sanctions, find_duplicate_payments.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
