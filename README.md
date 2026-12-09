@@ -1,5 +1,10 @@
 # PayOps Desk: multi-agent payment-exception resolver
 
+[![CI](https://github.com/Sasa8600/MultiAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/Sasa8600/MultiAgent/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Sasa8600/MultiAgent/actions/workflows/codeql.yml/badge.svg)](https://github.com/Sasa8600/MultiAgent/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Java 21](https://img.shields.io/badge/Java-21-orange) ![Spring AI](https://img.shields.io/badge/Spring%20AI-2.0-green)
+
 A Java 21 / Spring Boot 4 / **Spring AI 2** project: failed bank payments are triaged, investigated, policy-checked and resolved by a team of cooperating LLM agents, with deterministic guardrails, human four-eyes approval, a live UI, and an evaluation harness. All data is synthetic.
 
 Built to mirror a "Software Engineer - AI" role: agentic AI, RAG, MCP, Kafka, evaluation, observability, Docker/Kubernetes, GitLab CI/CD, DevSecOps.
@@ -48,3 +53,6 @@ See `docs/ARCHITECTURE.md` for design and `docs/INTERVIEW-NOTES.md` for how this
 ## Verification status (be honest in interviews)
 
 The sandbox this was generated in could not reach Maven Central, so the Java code was **not built with Maven here**. It was compiled with `javac` against hand-written stubs of the Spring/MCP APIs and its 31 unit tests ran against a JUnit shim; the UI and the demo-llm were tested for real (Playwright, Node). Expect to run `mvn -q verify` once and fix small dependency or API-name drift (Spring AI 2 and Boot 4 are new). The pure logic (guardrails, scoring, parsing, data integrity) is covered by tests.
+
+## Contributing, security, license
+[CONTRIBUTING](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [MIT License](LICENSE)
