@@ -4,3 +4,9 @@ node_modules/
 *.iml
 .DS_Store
 .env
+
+# archives / temp
+*.tgz
+*.log
+.m2/
+.vscode/
