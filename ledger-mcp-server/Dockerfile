@@ -1,5 +1,5 @@
 # Build from the repository root:  docker build -f ledger-mcp-server/Dockerfile -t payops/ledger-mcp-server .
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY pom.xml .
 COPY payops-common ./payops-common
